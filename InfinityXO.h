@@ -1,12 +1,12 @@
 
 #ifndef BOARDGAMES_OOP_INFINITYXO_H
 #define BOARDGAMES_OOP_INFINITYXO_H
-#endif
 #include "BoardGame_Framework.h"
 #include <deque>
 #include <array>
 #include <memory>
 #include <vector>
+#include <optional>
 using namespace std;
 using namespace bgf;
 
@@ -30,5 +30,6 @@ public:
     InfinityXOUI();
     array<shared_ptr<Player<char>>, 2>
     setup_players() override;
-    Move<char> get_human_move(const Player<char>& player) override;
+    optional<Move<char>> get_human_move(const Player<char>& player) override;
 };
+#endif
