@@ -19,16 +19,6 @@ public:
     std::vector<std::vector<char>> get_display_matrix() const override;
 };
 
-class MemoryBoardMinimaxPlayer : public bgf::Player<char> {
-private:
-    char opponent_symbol() const;
-    int minimax(const bgf::Board<char>& sim_board, int depth, bool is_maximizing) const;
-
-public:
-    MemoryBoardMinimaxPlayer(std::string name, char symbol);
-    std::optional<bgf::Move<char>> choose_move() override;
-};
-
 class MemoryBoardConsoleUI : public bgf::ConsoleUI<char> {
 public:
     MemoryBoardConsoleUI();
