@@ -12,6 +12,7 @@ using namespace bgf;
 
 class InfinityXOBoard : public Board<char> {
 private:
+    static constexpr char BLANK = ' ';
     deque<Move<char>> movesHistory;
     int totalMoves = 0;
     bool justWon(char symbol) const;

@@ -6,7 +6,7 @@
 using namespace std;
 using namespace bgf;
 
-InfinityXOBoard::InfinityXOBoard() : Board<char>(3, 3, '.') {}
+InfinityXOBoard::InfinityXOBoard() : Board<char>(3, 3, BLANK) {}
 bool InfinityXOBoard::justWon(char symbol) const {
     for (int i = 0; i < 3; i++) {
         if ((board[i][0]==symbol&&board[i][1]==symbol&&board[i][2]==symbol)||
@@ -20,6 +20,38 @@ bool InfinityXOBoard::justWon(char symbol) const {
     }
     return false;
 }
+
+void InfinityXOBoard::deleteOldestMove() {
+    Move<char> oldestMove = movesHistory.front();
+    int x = oldestMove.get_x();
+    int y = oldestMove.get_y();
+    board[x][y] = BLANK;
+    movesHistory.pop_front();
+    n_moves--;
+}
+
+bool InfinityXOBoard::update_board(const Move<char> &move) {
+    int x = move.get_x();
+    int y = move.get_y();
+    char sym = move.get_symbol();
+
+    if (!in_bounds(x, y) || board[x][y] != BLANK) {
+        return false;
+    }
+
+    board[x][y] = sym;
+    ++n_moves;
+    ++totalMoves;
+    movesHistory.push_back(move);
+    if (justWon(sym)) {
+        return true;
+    }
+    if (totalMoves > 6) {
+       deleteOldestMove();
+    }
+   return true;
+}
+
 bool InfinityXOBoard::is_win(const Player<char>& player) const {
      return justWon(player.get_symbol());
 }
@@ -31,7 +63,7 @@ vector<Move<char>> InfinityXOBoard::get_valid_moves(char symbol) const {
     vector<Move<char>> moves;
     for (int i = 0; i < 3; i++) {
         for (int j = 0; j < 3; j++) {
-            if (board[i][j] == '.') {
+            if (board[i][j] == BLANK) {
                 moves.emplace_back(i, j, symbol);
             }
         }
