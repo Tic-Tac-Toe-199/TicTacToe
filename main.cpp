@@ -13,13 +13,13 @@ void play_xo() {
     bgf::GameEngine<char> game(board, players, ui);
     game.run();
 }
-// void play_MemoryXO() {
-//     auto ui = std::make_shared<MemoryBoardConsoleUI>();
-//     auto board = std::make_shared<MemoryBoard>();
-//     auto players = ui->setup_players();
-//     bgf::GameEngine<char> game(board, players, ui);
-//     game.run();
-// }
+void play_MemoryXO() {
+    auto ui = std::make_shared<MemoryBoardConsoleUI>();
+    auto board = std::make_shared<MemoryBoard>();
+    auto players = ui->setup_players();
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
 void play_InfinityXO() {
     auto ui = std::make_shared<InfinityXOUI>();
     auto board = std::make_shared<InfinityXOBoard>();
@@ -53,9 +53,9 @@ int main() {
             case 1:
                 play_xo();
                 break;
-            // case 2:
-            //     play_MemoryXO();
-            //     break;
+            case 2:
+                play_MemoryXO();
+                break;
             case 3:
                 play_InfinityXO();
                 break;
