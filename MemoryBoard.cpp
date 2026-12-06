@@ -1,4 +1,7 @@
 #include "MemoryBoard.h"
+#include <limits>
+#include <iostream>
+#include <optional>
 
 MemoryBoard::MemoryBoard() : bgf::Board<char>(3,3,BLANK) {}
 
@@ -92,7 +95,4 @@ std::optional<bgf::Move<char>>MemoryBoardConsoleUI::get_human_move(const bgf::Pl
     }
 
     return bgf::Move<char>(x, y, player.get_symbol());
-
-
-
-
+}
