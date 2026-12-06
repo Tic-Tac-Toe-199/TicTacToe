@@ -43,7 +43,7 @@ int main() {
         int choice;
         if (!(std::cin >> choice)) {
             std::cin.clear();
-            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+            std::cin.ignore(10000, '\n');
             continue;
         }
 
