@@ -1,7 +1,7 @@
 // File with team details and who did which part of the code
 SECTION:       S29,30
 
-ZIP_FILE:      A3_Part1_S29,30_Menat Allah_20251490_20250856_20250322_20251455.zip
+ZIP_FILE:      A3_S29,30_Part1_Menat Allah_20251490_20250856_20250322_20251455.zip
 
 ID1:           20251490
 NAME1:        Yousef Amgad Saeed (Leader)
