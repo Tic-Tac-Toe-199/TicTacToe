@@ -1,24 +1,25 @@
 // File with team details and who did which part of the code
 SECTION:       S29,30
 
-ZIP_FILE:      CS213_A3_Part3_S29,30_20251490_20250856_20250322_20251455.zip
+ZIP_FILE:      A3_Part1_S29,30_Menat Allah_20251490_20250856_20250322_20251455.zip
 
 ID1:           20251490
 NAME1:        Yousef Amgad Saeed (Leader)
-FILES1:        
+FILES1:        MemoryBoard.h/.cpp (Game13)
 
 
 ID2:           20250322
 NAME2:        Sherin Mohamed Nabil 
-FILES2:       
+FILES2:        InfinityXO.h/.cpp (Game 11)
 
 ID3:           20250856
 NAME3:        Jana Medhat Farag
-FILES3:       
+FILES3:         InfinityXO.h/.cpp (Game 11)
 
 ID4:           20251455
 NAME4:        Nada Mostafa Mohamed
-FILES4:        
+FILES4:         MemoryBoard.cpp (Game13)
+
 
 
 GITHUB:        https://github.com/Tic-Tac-Toe-199/TicTacToe
