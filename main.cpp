@@ -2,8 +2,11 @@
 #include "XO_Game.h"
 #include "MemoryBoard.h"
 #include "InfinityXO.h"
+#include "5.5XO.h"
 #include <iostream>
 #include <limits>
+
+#include "5.5XO.h"
 
 void play_xo() {
     auto ui = std::make_shared<XOConsoleUI>();
@@ -26,7 +29,13 @@ void play_InfinityXO() {
     auto players = ui->setup_players();
     bgf::GameEngine<char> game(board, players, ui);
     game.run();
-
+}
+void play_55XO() {
+    auto ui = std::make_shared<XOConsoleUI55>();
+    auto board = std::make_shared<XOBoard55>();
+    auto players = ui->setup_players();
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
 }
 
 int main() {
@@ -34,6 +43,7 @@ int main() {
         std::cout << "\n==============================\n"
             << "   FCAI Board Games Menu\n"
             << "==============================\n"
+            << "4. 5*5 Tic-Tac-Toe\n"
             << "3. Infinity Tic-Tac-Toe\n"
             << "2. Memory Tic-Tac-Toe\n"
             << "1. Classic X-O (3x3)\n"
@@ -58,6 +68,9 @@ int main() {
                 break;
             case 3:
                 play_InfinityXO();
+                break;
+            case 4:
+                play_55XO();
                 break;
             default:
                 std::cout << "Invalid choice. Try again.\n";
