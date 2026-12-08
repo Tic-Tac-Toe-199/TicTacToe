@@ -31,7 +31,7 @@ bool XOBoard55::is_win(const Player<char> &player) const {
            if (i+2<5 && j+2<5 && board[i][j]==s && board [i+1][j+1]==s && board[i+2][j+2]==s) {
                 return true;
            }
-           if (i+2<5 && j-2>5 && board[i][j] && board[i+1][j-1]==s && board[i+2][j-2]==s) {
+           if (i+2<5 && j-2>=0 && board[i][j]==s && board[i+1][j-1]==s && board[i+2][j-2]==s) {
                 return true;
            }
 
