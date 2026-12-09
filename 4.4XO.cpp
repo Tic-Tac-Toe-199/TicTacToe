@@ -102,8 +102,8 @@ std::vector<bgf::Move<char>> FourByFourBoard::get_valid_moves(char symbol) const
     return moves;
 }
 
-FourByFourUI::FourByFourUI():ConsoleUI<char>(4){}
-std::optional<bgf::Move<char> > FourByFourUI::get_human_move(const bgf::Player<char> &player) {
+FourByFourConsoleUI::FourByFourConsoleUI():ConsoleUI<char>(4){}
+std::optional<bgf::Move<char> > FourByFourConsoleUI::get_human_move(const bgf::Player<char> &player) {
     int from_x, from_y,to_x, to_y;
     std::cout << "\n" << player.get_name() << " (" << player.get_symbol()
          << "), enter from_x from_y to_x to_y (0 to 3): ";
@@ -115,7 +115,7 @@ std::optional<bgf::Move<char> > FourByFourUI::get_human_move(const bgf::Player<c
     return bgf::Move<char>(to_x, to_y, player.get_symbol(),from_x,from_y);
 }
 
-std::array<std::shared_ptr<bgf::Player<char> >, 2> FourByFourUI::setup_players() {
+std::array<std::shared_ptr<bgf::Player<char> >, 2> FourByFourConsoleUI::setup_players() {
     auto create_player = [this](const std::string& label, char symbol) -> std::shared_ptr<bgf::Player<char>> {
         std::string name = prompt_player_name(label);
         bgf::PlayerType Type = prompt_player_type(label);
