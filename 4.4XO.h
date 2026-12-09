@@ -7,11 +7,10 @@
 #include <vector>
 class FourByFourBoard : public bgf::Board<char>{
     private:
-    static constexpr char BLANK = '.';
-    public:
     bool is_adjacent_orthogonal(int from_x, int from_y, int to_x, int to_y) const;
     bool JustWon(char symbol) const;
     public:
+    static constexpr char BLANK = '.';
     FourByFourBoard();
     bool update_board(const bgf::Move<char> &move) override;
     bool is_win(const bgf::Player<char> &player) const override;
