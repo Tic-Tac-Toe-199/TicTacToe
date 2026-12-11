@@ -7,7 +7,7 @@
 #include <iostream>
 #include <limits>
 
-
+#include "Pyramid.h"
 
 
 void play_xo() {
@@ -46,12 +46,20 @@ void play_4BY4XO() {
     bgf::GameEngine<char> game(board, players, ui);
     game.run();
 }
+void play_PyramidTicTacToe() {
+    auto ui = std::make_shared<PyramidConsoleUI>();
+    auto board = std::make_shared<PyramidBoard>();
+    auto players = ui->setup_players();
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
 
 int main() {
     while (true) {
         std::cout << "\n==============================\n"
             << "   FCAI Board Games Menu\n"
             << "==============================\n"
+            << "6. Pyramid Tic-Tac-Toe\n"
             << "5. 4*4 Tic-Tac-Toe\n"
             << "4. 5*5 Tic-Tac-Toe\n"
             << "3. Infinity Tic-Tac-Toe\n"
@@ -84,6 +92,9 @@ int main() {
                 break;
             case 5:
                 play_4BY4XO();
+                break;
+            case 6:
+                play_PyramidTicTacToe();
                 break;
             default:
                 std::cout << "Invalid choice. Try again.\n";
