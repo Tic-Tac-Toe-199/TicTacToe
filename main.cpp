@@ -4,6 +4,7 @@
 #include "InfinityXO.h"
 #include "4.4XO.h"
 #include "5.5XO.h"
+#include "SUS.h"
 #include <iostream>
 #include <limits>
 
@@ -53,12 +54,21 @@ void play_PyramidTicTacToe() {
     bgf::GameEngine<char> game(board, players, ui);
     game.run();
 }
+void play_SUS() {
+    auto ui = std::make_shared<SUSUI>();
+    auto board = std::make_shared<SUSBoard>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
 
 int main() {
     while (true) {
         std::cout << "\n==============================\n"
             << "   FCAI Board Games Menu\n"
             << "==============================\n"
+            << "7. SUS\n"
             << "6. Pyramid Tic-Tac-Toe\n"
             << "5. 4*4 Tic-Tac-Toe\n"
             << "4. 5*5 Tic-Tac-Toe\n"
@@ -95,6 +105,9 @@ int main() {
                 break;
             case 6:
                 play_PyramidTicTacToe();
+                break;
+            case 7:
+                play_SUS();
                 break;
             default:
                 std::cout << "Invalid choice. Try again.\n";
