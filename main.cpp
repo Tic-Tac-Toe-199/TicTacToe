@@ -5,6 +5,7 @@
 #include "4.4XO.h"
 #include "5.5XO.h"
 #include "SUS.h"
+#include "Four_in_a_row.h"
 #include <iostream>
 #include <limits>
 
@@ -58,7 +59,13 @@ void play_SUS() {
     auto ui = std::make_shared<SUSUI>();
     auto board = std::make_shared<SUSBoard>();
     auto players = ui->setup_players();
-
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+void play_FourInRow() {
+    auto ui = std::make_shared<FourInRowUI>();
+    auto board = std::make_shared<FourInRowBoard>();
+    auto players = ui->setup_players();
     bgf::GameEngine<char> game(board, players, ui);
     game.run();
 }
@@ -68,6 +75,7 @@ int main() {
         std::cout << "\n==============================\n"
             << "   FCAI Board Games Menu\n"
             << "==============================\n"
+            << "8. Four-in-a-row\n"
             << "7. SUS\n"
             << "6. Pyramid Tic-Tac-Toe\n"
             << "5. 4*4 Tic-Tac-Toe\n"
@@ -109,6 +117,8 @@ int main() {
             case 7:
                 play_SUS();
                 break;
+            case 8:
+                play_FourInRow();
             default:
                 std::cout << "Invalid choice. Try again.\n";
                 break;
