@@ -8,15 +8,14 @@
 #include "Four_in_a_row.h"
 #include <iostream>
 #include <limits>
-
+#include "DiamondXO.h"
+#include "MisereXO.h"
 #include "Pyramid.h"
-
 
 void play_xo() {
     auto ui = std::make_shared<XOConsoleUI>();
     auto board = std::make_shared<XOBoard>();
     auto players = ui->setup_players();
-
     bgf::GameEngine<char> game(board, players, ui);
     game.run();
 }
@@ -69,12 +68,28 @@ void play_FourInRow() {
     bgf::GameEngine<char> game(board, players, ui);
     game.run();
 }
+void play_MisereXO() {
+    auto ui = std::make_shared<misereConsoleUI>();
+    auto board = std::make_shared<misereboard>();
+    auto players = ui->setup_players();
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+void play_DiamondXO() {
+    auto ui = std::make_shared<DiamondXOConsoleUI>();
+    auto board = std::make_shared<DiamondBoard>();
+    auto players = ui->setup_players();
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
 
 int main() {
     while (true) {
         std::cout << "\n==============================\n"
             << "   FCAI Board Games Menu\n"
             << "==============================\n"
+            << "10. Misere Tic-Tac-Toe\n"
+            << "9. Diamond Tic-Tac-Toe\n"
             << "8. Four-in-a-row\n"
             << "7. SUS\n"
             << "6. Pyramid Tic-Tac-Toe\n"
@@ -119,6 +134,12 @@ int main() {
                 break;
             case 8:
                 play_FourInRow();
+            case 9:
+                play_DiamondXO();
+                break;
+            case 10:
+                play_MisereXO();
+                break;
             default:
                 std::cout << "Invalid choice. Try again.\n";
                 break;
