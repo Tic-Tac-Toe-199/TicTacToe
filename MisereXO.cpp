@@ -1,4 +1,5 @@
 #include "MisereXO.h"
+#include<limits>
 using namespace std;
 using namespace bgf;
 
@@ -12,6 +13,16 @@ bool misereboard::update_board(const Move<char>& move) {
     }
     board[x][y] = sym;
     ++n_moves;
+    return true;
+}
+bool misereboard::undo_move(const Move<char>& move) {
+    int x = move.get_x();
+    int y = move.get_y();
+    if (!in_bounds(x, y) || board[x][y] == BLANK) {
+        return false;
+    }
+    board[x][y] = BLANK;
+    --n_moves;
     return true;
 }
 bool misereboard::is_win(const Player<char> &player) const{
@@ -36,6 +47,7 @@ bool misereboard::is_lose(const Player<char> &player) const {
            if (i+2<3 && j-2>=0 && board[i][j]==s && board[i+1][j-1]==s && board[i+2][j-2]==s) {
                 return true;
            }
+        }
     }
     return false;
 }
@@ -59,6 +71,8 @@ array<shared_ptr<Player<char>>, 2> misereConsoleUI:: setup_players() {
         switch (type) {
             case PlayerType::RANDOM:
                 return make_shared<RandomPlayer<char>>(name, symbol);
+            case PlayerType::AI:
+                return make_shared<XOMinimaxPlayer>(name, symbol);
             case PlayerType::HUMAN:
             default:
                 return make_shared<Player<char>>(name, symbol, PlayerType::HUMAN);
