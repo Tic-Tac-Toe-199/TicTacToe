@@ -23,3 +23,22 @@ class FourByFourConsoleUI : public bgf::ConsoleUI<char> {
     std::array<std::shared_ptr<bgf::Player<char>>,2> setup_players() override;
     std::optional<bgf::Move<char>> get_human_move(const bgf::Player<char> &player) override;
 };
+class FourByFourSmartAI : public bgf::Player<char> {
+private:
+    char ai_symbol;
+    char human_symbol;
+    int max_depth;
+
+    static char opponent_of(char sym) {
+        return (sym == 'X') ? 'O' : 'X';
+    }
+
+    bool check_win_grid(const std::array<std::array<char, 4>, 4>& g, char sym) const;
+    int evaluate_grid(const std::array<std::array<char, 4>, 4>& g) const;
+    std::vector<bgf::Move<char>> generate_moves_for_grid(const std::array<std::array<char, 4>, 4>& g, char sym) const;
+    int minimax(std::array<std::array<char, 4>, 4>& g, int move_count,int depth, bool is_maximizing, int alpha, int beta) const;
+
+public:
+    FourByFourSmartAI(const std::string& name, char symbol, int depth = 4);
+    std::optional<bgf::Move<char>> choose_move() override;
+};

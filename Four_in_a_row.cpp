@@ -1,6 +1,7 @@
 #include "Four_in_a_row.h"
 #include <iostream>
 #include <limits>
+#include <algorithm>
 using namespace std;
 using namespace bgf;
 
@@ -30,6 +31,30 @@ vector<Move<char>> FourInRowBoard::get_valid_moves(char symbol) const {
         }
     }
     return moves;
+}
+
+unique_ptr<Board<char>> FourInRowBoard::clone() const {
+    return make_unique<FourInRowBoard>(*this);
+}
+
+bool FourInRowBoard::undo_move(const Move<char>& move) {
+    int y = move.get_y();
+    char smbl = move.get_symbol();
+    if (y < 0 || y >= 7) {
+        return false;
+    }
+    for (int i = 0; i < 6; i++) {
+        if (board[i][y] != BLANK) {
+
+            if (board[i][y] != smbl) {
+                return false;
+            }
+            board[i][y] = BLANK;
+            --n_moves;
+            return true;
+        }
+    }
+    return false;
 }
 
 bool FourInRowBoard::detect_four_in_row(const Player<char> &player) const {
@@ -65,6 +90,155 @@ bool FourInRowBoard::is_draw(const Player<char> &player) const {
     return false;
 }
 
+FourInRowMinimaxPlayer::FourInRowMinimaxPlayer(string name, char symbol)
+    : Player<char>(move(name), symbol, PlayerType::AI) {
+}
+
+char FourInRowMinimaxPlayer::opponent_symbol() const {
+    return (this->symbol == 'X') ? 'O' : 'X';
+}
+int FourInRowMinimaxPlayer::evaluate_board(const Board<char>& sim_board) const {
+
+    int score = 0;
+    char opponent = opponent_symbol();
+    for (int i = 0; i < 6; i++) {
+        if (sim_board.get_cell(i, 3) == this->symbol) {
+            score += 6;
+        }
+        else if (sim_board.get_cell(i, 3) == opponent) {
+            score -= 6;
+        }
+    }
+    auto evaluate_window = [&](int ai_count, int opp_count, int empty_count) {
+
+        if (ai_count == 4) score += 100000;
+        else if (ai_count == 3 && empty_count == 1) score += 100;
+        else if (ai_count == 2 && empty_count == 2) score += 10;
+
+        if (opp_count == 4) score -= 100000;
+        else if (opp_count == 3 && empty_count == 1) score -= 120;
+        else if (opp_count == 2 && empty_count == 2) score -= 10;
+    };
+    for (int i = 0; i < 6; i++) {
+        for (int j = 0; j <= 3; j++) {
+            int ai = 0, opp = 0, empty = 0;
+            for (int k = 0; k < 4; k++) {
+                char cell = sim_board.get_cell(i, j + k);
+                if (cell == this->symbol) ai++;
+                else if (cell == opponent) opp++;
+                else empty++;
+            }
+            evaluate_window(ai, opp, empty);
+        }
+    }
+    for (int i = 0; i <= 2; i++) {
+        for (int j = 0; j < 7; j++) {
+            int ai = 0, opp = 0, empty = 0;
+            for (int k = 0; k < 4; k++) {
+                char cell = sim_board.get_cell(i + k, j);
+
+                if (cell == this->symbol) ai++;
+                else if (cell == opponent) opp++;
+                else empty++;
+            }
+            evaluate_window(ai, opp, empty);
+        }
+    }
+    for (int i = 3; i < 6; i++) {
+        for (int j = 0; j <= 3; j++) {
+            int ai = 0, opp = 0, empty = 0;
+            for (int k = 0; k < 4; k++) {
+                char cell = sim_board.get_cell(i - k, j + k);
+                if (cell == this->symbol) ai++;
+                else if (cell == opponent) opp++;
+                else empty++;
+            }
+            evaluate_window(ai, opp, empty);
+        }
+    }
+    for (int i = 0; i <= 2; i++) {
+        for (int j = 0; j <= 3; j++) {
+            int ai = 0, opp = 0, empty = 0;
+            for (int k = 0; k < 4; k++) {
+                char cell = sim_board.get_cell(i + k, j + k);
+                if (cell == this->symbol) ai++;
+                else if (cell == opponent) opp++;
+                else empty++;
+            }
+            evaluate_window(ai, opp, empty);
+        }
+    }
+    return score;
+}
+
+int FourInRowMinimaxPlayer::minimax(Board<char>& sim_board, int depth,bool is_maximizing, int alpha, int beta) const {
+
+    Player<char> self_probe(this->name, this->symbol, PlayerType::AI);
+    Player<char> opp_probe("Opponent", opponent_symbol(), PlayerType::HUMAN);
+
+    if (sim_board.is_win(self_probe)) return 100000 - depth;
+    if (sim_board.is_win(opp_probe)) return -100000 + depth;
+    if (sim_board.is_draw(self_probe)) return 0;
+    if (depth == 5) {
+        return evaluate_board(sim_board);
+    }
+    if (is_maximizing) {
+        int best_score = numeric_limits<int>::min();
+        for (const auto& move : sim_board.get_valid_moves(this->symbol)) {
+            sim_board.update_board(move);
+            int score = minimax(sim_board, depth + 1, false, alpha, beta);
+            sim_board.undo_move(move);
+            best_score = max(best_score, score);
+            alpha = max(alpha, best_score);
+            if (beta <= alpha) {
+                break;
+            }
+        }
+        return best_score;
+    }
+    else {
+        int best_score = numeric_limits<int>::max();
+        for (const auto& move : sim_board.get_valid_moves(opponent_symbol())) {
+            sim_board.update_board(move);
+            int score = minimax(sim_board, depth + 1, true, alpha, beta);
+            sim_board.undo_move(move);
+            best_score = min(best_score, score);
+            beta = min(beta, best_score);
+            if (beta <= alpha) {
+                break;
+            }
+        }
+        return best_score;
+    }
+}
+
+optional<Move<char>> FourInRowMinimaxPlayer::choose_move() {
+
+    const Board<char>* board = this->get_board_ptr();
+    if (!board) return nullopt;
+    unique_ptr<Board<char>> sim_board = board->clone();
+    if (!sim_board) return nullopt;
+    vector<Move<char>> candidates = sim_board->get_valid_moves(this->symbol);
+    if (candidates.empty()) return nullopt;
+    int best_score = numeric_limits<int>::min();
+
+    optional<Move<char>> best_move = nullopt;
+    int alpha = numeric_limits<int>::min();
+    int beta = numeric_limits<int>::max();
+
+    for (const auto& move : candidates) {
+        sim_board->update_board(move);
+        int score = minimax(*sim_board, 1, false, alpha, beta);
+        sim_board->undo_move(move);
+        if (score > best_score) {
+            best_score = score;
+            best_move = move;
+        }
+        alpha = max(alpha, best_score);
+    }
+    return best_move;
+}
+
 FourInRowUI::FourInRowUI() : ConsoleUI<char>(3) {}
 array<shared_ptr<Player<char>>, 2>
 FourInRowUI::setup_players() {
@@ -75,6 +249,8 @@ FourInRowUI::setup_players() {
         switch (type) {
             case PlayerType::RANDOM:
                 return make_shared<RandomPlayer<char>>(name, symbol);
+            case PlayerType::AI:
+                return make_shared<FourInRowMinimaxPlayer>(name, symbol);
             case PlayerType::HUMAN:
             default:
                 return make_shared<Player<char>>(name, symbol, PlayerType::HUMAN);

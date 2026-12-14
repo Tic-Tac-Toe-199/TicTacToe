@@ -11,6 +11,7 @@
 #include "DiamondXO.h"
 #include "MisereXO.h"
 #include "Pyramid.h"
+#include "WordTicTacToe.h"
 
 void play_xo() {
     auto ui = std::make_shared<XOConsoleUI>();
@@ -82,12 +83,20 @@ void play_DiamondXO() {
     bgf::GameEngine<char> game(board, players, ui);
     game.run();
 }
+void play_Word() {
+    auto ui = std::make_shared<WordConsoleUI>();
+    auto board = std::make_shared<WordBoard>();
+    auto players = ui->setup_players();
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
 
 int main() {
     while (true) {
         std::cout << "\n==============================\n"
             << "   FCAI Board Games Menu\n"
             << "==============================\n"
+            << "11. Word Tic-Tac-Toe\n"
             << "10. Misere Tic-Tac-Toe\n"
             << "9. Diamond Tic-Tac-Toe\n"
             << "8. Four-in-a-row\n"
@@ -134,11 +143,15 @@ int main() {
                 break;
             case 8:
                 play_FourInRow();
+                break;
             case 9:
                 play_DiamondXO();
                 break;
             case 10:
                 play_MisereXO();
+                break;
+            case 11:
+                play_Word();
                 break;
             default:
                 std::cout << "Invalid choice. Try again.\n";
