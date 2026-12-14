@@ -93,3 +93,6 @@ optional<Move<char>> misereConsoleUI:: get_human_move(const Player<char>& player
     }
     return Move<char>(x, y, player.get_symbol());
 }
+std::unique_ptr<bgf::Board<char>> misereboard::clone() const {
+    return std::make_unique<misereboard>(*this);
+}

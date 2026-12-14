@@ -6,8 +6,8 @@ DiamondBoard::DiamondBoard()
     : bgf::Board<char>(5, 5, BLANK) {
 }
 bool DiamondBoard::update_board(const bgf::Move<char>& move) {
-    int i = move.get_i();
-    int j = move.get_j();
+    int i = move.get_x();
+    int j = move.get_y();
     char sym = move.get_symbol();
     if (!in_bounds(i,j) || board[i][j] != BLANK) {
         return false;
@@ -17,8 +17,8 @@ bool DiamondBoard::update_board(const bgf::Move<char>& move) {
     return true;
 }
 bool DiamondBoard::undo_move(const bgf::Move<char>& move) {
-    int i = move.get_i();
-    int j = move.get_j();
+    int i = move.get_x();
+    int j = move.get_y();
     if (!in_bounds(i,j) || board[i][j] == BLANK) {
         return false;
     }
@@ -85,6 +85,7 @@ std::vector<bgf::Move<char>> DiamondBoard::get_valid_moves(char symbol) const {
     }
     return moves;
 }
+
 DiamondXOConsoleUI::DiamondXOConsoleUI()
     : bgf::ConsoleUI<char>(3) {
 }
@@ -97,7 +98,7 @@ std::array<std::shared_ptr<bgf::Player<char>>, 2> DiamondXOConsoleUI::setup_play
         case bgf::PlayerType::RANDOM:
             return std::make_shared<bgf::RandomPlayer<char>>(name, symbol);
         case bgf::PlayerType::AI:
-            return std::make_shared<XOMinimaxPlayer>(name, symbol);
+            return std::make_shared<DiamondAIPlayer>(name, symbol);
         case bgf::PlayerType::HUMAN:
         default:
             return std::make_shared<bgf::Player<char>>(name, symbol, bgf::PlayerType::HUMAN);
@@ -117,6 +118,34 @@ std::optional<bgf::Move<char>> DiamondXOConsoleUI::get_human_move(const bgf::Pla
         std::cout << "Invalid input. Please enter two numbers between 0 and 4: ";
     }
     return bgf::Move<char>(i, j, player.get_symbol());
+}
+DiamondAIPlayer::DiamondAIPlayer(const std::string& name, char symbol)
+    : bgf::Player<char>(name, symbol, bgf::PlayerType::AI) {}
+
+std::optional<bgf::Move<char>> DiamondAIPlayer::choose_move() {
+    const bgf::Board<char>* board = this->get_board_ptr();
+    if (!board) return std::nullopt;
+
+    auto valid_moves = board->get_valid_moves(this->symbol);
+    if (valid_moves.empty()) return std::nullopt;
+
+    char opp_symbol = (this->symbol == 'X') ? 'O' : 'X';
+    for (const auto& m : valid_moves) {
+        DiamondBoard temp = dynamic_cast<const DiamondBoard&>(*board);
+        temp.update_board(m);
+        if (temp.is_win(*this)) return m;
+    }
+    bgf::Player<char> opp("opp", opp_symbol, bgf::PlayerType::HUMAN);
+    for (const auto& m : valid_moves) {
+        DiamondBoard temp = dynamic_cast<const DiamondBoard&>(*board);
+        bgf::Move<char> opp_move(m.get_x(), m.get_y(), opp_symbol);
+        temp.update_board(opp_move);
+        if (temp.is_win(opp)) return m;
+    }
+    for (const auto& m : valid_moves) {
+        if (m.get_x() == 2 && m.get_y() == 2) return m;
+    }
+    return valid_moves[rand() % valid_moves.size()];
 }
 
 
