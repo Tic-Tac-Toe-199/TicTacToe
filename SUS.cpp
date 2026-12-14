@@ -1,6 +1,7 @@
 #include "SUS.h"
 #include <iostream>
 #include <limits>
+#include <algorithm>
 using namespace std;
 using namespace bgf;
 

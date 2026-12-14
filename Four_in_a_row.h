@@ -14,6 +14,8 @@ class FourInRowBoard : public Board<char> {
 private:
     static constexpr char BLANK = ' ';
     bool detect_four_in_row(const Player<char>& player) const;
+    bool undo_move(const Move<char>& move) override;
+    unique_ptr<Board<char>> clone() const override;
     public:
     FourInRowBoard();
     bool update_board(const Move<char>& move) override;
@@ -21,6 +23,18 @@ private:
     bool is_draw(const Player<char>& player) const override;
     vector<Move<char>> get_valid_moves(char symbol) const override;
 };
+
+class FourInRowMinimaxPlayer : public Player<char> {
+private:
+    char opponent_symbol() const;
+    int evaluate_board(const Board<char>& sim_board) const;
+    int minimax(Board<char>& sim_board, int depth, bool is_maximizing,
+                int alpha, int beta) const;
+public:
+    FourInRowMinimaxPlayer(string name, char symbol);
+    optional<Move<char>> choose_move() override;
+};
+
 class FourInRowUI : public ConsoleUI<char> {
 public:
     FourInRowUI();
