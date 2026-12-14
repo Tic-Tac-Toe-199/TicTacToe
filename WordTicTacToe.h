@@ -27,6 +27,7 @@ public:
     bool update_board(const Move<char>& move) override;
     bool is_win(const Player<char>& player) const override;
     bool is_draw(const Player<char>& player) const override;
+    bool undo_move(const Move<char>& move) override;
 
     unique_ptr<Board<char>> clone() const override;
     vector<Move<char>> get_valid_moves(char symbol) const override;
@@ -34,9 +35,18 @@ public:
 
 class WordRandomPlayer : public RandomPlayer<char> {
 private:
-    mt19937 rng{ std::random_device{}() };
+    mt19937 rng{random_device{}() };
 public:
     WordRandomPlayer(string name);
+    optional<Move<char>> choose_move() override;
+};
+
+class WordMinimaxPlayer : public Player<char> {
+private:
+    int minimax(Board<char>& sim_board, int depth, bool is_maximizing) const;
+
+public:
+    WordMinimaxPlayer(string name, char symbol);
     optional<Move<char>> choose_move() override;
 };
 

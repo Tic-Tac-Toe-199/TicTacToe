@@ -78,6 +78,19 @@ bool WordBoard::is_draw(const Player<char>& player) const {
     return n_moves==9 && !is_win(player);
 }
 
+bool WordBoard::undo_move(const Move<char> &move) {
+    int x = move.get_x();
+    int y = move.get_y();
+
+    if (!in_bounds(x, y) || board[x][y] == BLANK) {
+        return false;
+    }
+
+    board[x][y] = BLANK;
+    --n_moves;
+    return true;
+}
+
 unique_ptr<Board<char>> WordBoard::clone() const {
     return make_unique<WordBoard>(*this);
 };
@@ -110,6 +123,74 @@ optional<Move<char>> WordRandomPlayer::choose_move() {
 
     return Move<char>(selected.get_x(),selected.get_y(), letter);
 
+}
+
+WordMinimaxPlayer::WordMinimaxPlayer(string name, char symbol): Player<char>(move(name), symbol, PlayerType::AI) {}
+int WordMinimaxPlayer::minimax(Board<char>& sim_board, int depth,bool is_maximizing) const {
+    Player<char> probe(this->name, this->symbol, PlayerType::AI);
+
+    if (sim_board.is_win(probe)) {
+        return is_maximizing ? -10 + depth : 10 - depth;
+    }
+    if (sim_board.is_draw(probe)) {
+        return 0;
+    }
+
+    vector<Move<char>> cells = sim_board.get_valid_moves(' ');
+    if (is_maximizing) {
+        int best_score = numeric_limits<int>::min();
+        for (const auto& cell : cells) {
+            for (char letter = 'A'; letter <= 'Z'; letter++) {
+                Move<char> move(cell.get_x(), cell.get_y(), letter);
+                sim_board.update_board(move);
+                int score = minimax(sim_board, depth + 1, false);
+                sim_board.undo_move(move);
+                best_score = max(best_score, score);
+            }
+        }
+        return best_score;
+    }
+
+    else {
+        int best_score = numeric_limits<int>::max();
+        for (const auto& cell : cells) {
+            for (char letter = 'A'; letter <= 'Z'; letter++) {
+                Move<char> move(cell.get_x(), cell.get_y(), letter);
+                sim_board.update_board(move);
+                int score = minimax(sim_board, depth + 1, true);
+                sim_board.undo_move(move);
+                best_score = min(best_score, score);
+            }
+        }
+        return best_score;
+    }
+}
+optional<Move<char>> WordMinimaxPlayer::choose_move() {
+    const Board<char>* board = this->get_board_ptr();
+    if (!board) return nullopt;
+
+    unique_ptr<Board<char>> sim_board = board->clone();
+    if (!sim_board) return nullopt;
+
+    vector<Move<char>> cells = sim_board->get_valid_moves('A');
+    if (cells.empty()) return nullopt;
+
+    int best_score = numeric_limits<int>::min();
+    optional<Move<char>> best_move = nullopt;
+
+    for (const auto& cell : cells) {
+        for (char letter = 'A'; letter <= 'Z'; letter++) {
+            Move<char> move(cell.get_x(), cell.get_y(), letter);
+            sim_board->update_board(move);
+            int score = minimax(*sim_board, 1, false);
+            sim_board->undo_move(move);
+            if (score > best_score) {
+                best_score = score;
+                best_move = move;
+            }
+        }
+    }
+    return best_move;
 }
 
 WordConsoleUI::WordConsoleUI() :ConsoleUI<char>(3) {}
