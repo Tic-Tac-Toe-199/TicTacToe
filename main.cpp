@@ -10,6 +10,7 @@
 #include <limits>
 #include "DiamondXO.h"
 #include "MisereXO.h"
+#include "Numerical.h"
 #include "Pyramid.h"
 #include "WordTicTacToe.h"
 
@@ -90,12 +91,20 @@ void play_Word() {
     bgf::GameEngine<char> game(board, players, ui);
     game.run();
 }
+void play_Numerical() {
+    auto ui = std::make_shared<NumericalTicTacToeUI>();
+    auto board = std::make_shared<NumericalTicTacToeBoard>();
+    auto players = ui->setup_players();
+    bgf::GameEngine<int> game(board, players, ui);
+    game.run();
+}
 
 int main() {
     while (true) {
         std::cout << "\n==============================\n"
             << "   FCAI Board Games Menu\n"
             << "==============================\n"
+            << "12. Numerical Tic-Tac-Toe\n"
             << "11. Word Tic-Tac-Toe\n"
             << "10. Misere Tic-Tac-Toe\n"
             << "9. Diamond Tic-Tac-Toe\n"
@@ -152,6 +161,9 @@ int main() {
                 break;
             case 11:
                 play_Word();
+                break;
+            case 12:
+                play_Numerical();
                 break;
             default:
                 std::cout << "Invalid choice. Try again.\n";
