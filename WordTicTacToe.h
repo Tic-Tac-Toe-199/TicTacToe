@@ -43,7 +43,7 @@ public:
 
 class WordMinimaxPlayer : public Player<char> {
 private:
-    int minimax(Board<char>& sim_board, int depth, bool is_maximizing) const;
+    int minimax(Board<char>& sim_board, int depth, bool is_maximizing, int alpha, int beta) const;
 
 public:
     WordMinimaxPlayer(string name, char symbol);
