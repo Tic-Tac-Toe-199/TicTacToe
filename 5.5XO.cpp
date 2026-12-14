@@ -116,7 +116,7 @@ char XOMinimaxPlayer55::opponent_symbol() const {
     return (this->symbol == 'X') ? 'O' : 'X';
 }
 
-int XOMinimaxPlayer55::minimax(Board<char>& sim_board, int depth, bool is_maximizing) const {
+int XOMinimaxPlayer55::minimax(Board<char>& sim_board, int depth, bool is_maximizing, int alpha, int beta) const {
     Player<char> self_probe(this->name, this->symbol, PlayerType::AI);
     Player<char> opp_probe("Opponent", opponent_symbol(), PlayerType::HUMAN);
 
@@ -127,18 +127,26 @@ int XOMinimaxPlayer55::minimax(Board<char>& sim_board, int depth, bool is_maximi
     if (is_maximizing) {
         int best_score = numeric_limits<int>::min();
         for (const auto& move : sim_board.get_valid_moves(this->symbol)) {
+            int score = minimax(sim_board, depth + 1, false, alpha, beta);
             sim_board.update_board(move);
-            best_score = max(best_score, minimax(sim_board, depth + 1, false));
+            best_score = max(best_score, score);
             sim_board.undo_move(move);
+            alpha = max(alpha, best_score);
+            if (beta <= alpha)
+                break;
         }
         return best_score;
     }
     else {
         int best_score = numeric_limits<int>::max();
         for (const auto& move : sim_board.get_valid_moves(opponent_symbol())) {
+            int score = minimax(sim_board, depth + 1, true, alpha, beta);
             sim_board.update_board(move);
-            best_score = min(best_score, minimax(sim_board, depth + 1, true));
+            best_score = min(best_score, score);
             sim_board.undo_move(move);
+            beta = min(beta, best_score);
+            if (beta <= alpha)
+                break;
         }
         return best_score;
     }
@@ -159,7 +167,7 @@ optional<Move<char>> XOMinimaxPlayer55::choose_move() {
 
     for (const auto& move : candidates) {
         sim_board->update_board(move);
-        int score = minimax(*sim_board, 0, false);
+        int score = minimax(*sim_board, 0, false,numeric_limits<int>::min(),numeric_limits<int>::max());
         sim_board->undo_move(move);
 
         if (score > best_score) {
