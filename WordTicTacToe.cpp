@@ -202,6 +202,8 @@ array<shared_ptr<Player<char>>, 2> WordConsoleUI:: setup_players() {
         switch (type) {
             case PlayerType::RANDOM:
                 return make_shared<WordRandomPlayer>(name);
+            case PlayerType::AI:
+                return make_shared<WordMinimaxPlayer>(name, symbol);
             case PlayerType::HUMAN:
             default:
                 return make_shared<Player<char>>(name, symbol, PlayerType::HUMAN);
