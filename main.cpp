@@ -143,6 +143,7 @@ int main() {
                 break;
             case 8:
                 play_FourInRow();
+                break;
             case 9:
                 play_DiamondXO();
                 break;

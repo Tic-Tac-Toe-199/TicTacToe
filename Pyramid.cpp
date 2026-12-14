@@ -1,5 +1,6 @@
 #include "BoardGame_Framework.h"
 #include "Pyramid.h"
+#include <algorithm>
 
 
 
@@ -70,6 +71,8 @@ std::array<std::shared_ptr<bgf::Player<char> >, 2> PyramidConsoleUI::setup_playe
         bgf::PlayerType Type = prompt_player_type(label);
 
         switch (Type) {
+            case bgf::PlayerType::AI:
+                return std::make_shared<PyramidSmartAI>(name, symbol);
             case bgf::PlayerType::RANDOM:
                 return std::make_shared<bgf::RandomPlayer<char>>(name, symbol);
             case bgf::PlayerType::HUMAN:
@@ -81,4 +84,85 @@ std::array<std::shared_ptr<bgf::Player<char> >, 2> PyramidConsoleUI::setup_playe
         create_player("Player X", 'X'),
         create_player("Player O", 'O')
     };
+}
+PyramidSmartAI::PyramidSmartAI(const std::string& name, char symbol): bgf::Player<char>(name, symbol, bgf::PlayerType::AI),ai_symbol(symbol),human_symbol(opponent_of(symbol)) {}
+
+bool PyramidSmartAI::check_win_grid(const std::array<std::array<char, 5>, 3>& g, char symbol) const {
+    return ((g[0][2] == symbol && g[1][2] == symbol && g[2][2] == symbol) ||(g[1][1] == symbol && g[1][2] == symbol && g[1][3] == symbol) ||(g[2][0] == symbol && g[2][1] == symbol && g[2][2] == symbol) ||(g[2][1] == symbol && g[2][2] == symbol && g[2][3] == symbol) ||(g[2][2] == symbol && g[2][3] == symbol && g[2][4] == symbol) ||(g[0][2] == symbol && g[1][3] == symbol && g[2][4] == symbol) ||(g[0][2] == symbol && g[1][1] == symbol && g[2][0] == symbol));
+}
+
+int PyramidSmartAI::minimax(std::array<std::array<char, 5>, 3>& grid, int moves_count,int depth, bool is_maximizing, int alpha, int beta) const {
+    if (check_win_grid(grid, ai_symbol)) return 100 - depth;
+    if (check_win_grid(grid, human_symbol)) return depth - 100;
+    if (moves_count >= 9) return 0;
+    if (is_maximizing) {
+        int best = -1000;
+        for (int i = 0; i < 3; ++i) {
+            for (int j = 0; j < 5; ++j) {
+                if (grid[i][j] == ' ') {
+                    grid[i][j] = ai_symbol;
+                    int score = minimax(grid, moves_count + 1, depth + 1, false, alpha, beta);
+                    grid[i][j] = ' ';
+                    best = std::max(best, score);
+                    alpha = std::max(alpha, best);
+                    if (beta <= alpha) return best;
+                }
+            }
+        }
+        return best;
+    } else {
+        int best = 1000;
+        for (int i = 0; i < 3; ++i) {
+            for (int j = 0; j < 5; ++j) {
+                if (grid[i][j] == ' ') {
+                    grid[i][j] = human_symbol;
+                    int score = minimax(grid, moves_count + 1, depth + 1, true, alpha, beta);
+                    grid[i][j] = ' ';
+                    best = std::min(best, score);
+                    beta = std::min(beta, best);
+                    if (beta <= alpha) return best;
+                }
+            }
+        }
+        return best;
+    }
+}
+
+std::optional<bgf::Move<char>> PyramidSmartAI::choose_move() {
+    const bgf::Board<char>* b = this->get_board_ptr();
+    if (!b) return std::nullopt;
+
+    auto valid_moves = b->get_valid_moves(ai_symbol);
+    if (valid_moves.empty()) return std::nullopt;
+
+    if (valid_moves.size() == 9) {
+        return bgf::Move<char>(1, 2, ai_symbol);
+    }
+
+    const auto& mat = b->get_board_matrix();
+    std::array<std::array<char, 5>, 3> grid{};
+    int current_moves = 0;
+    for (int i = 0; i < 3; ++i) {
+        for (int j = 0; j < 5; ++j) {
+            grid[i][j] = mat[i][j];
+            if (grid[i][j] == 'X' || grid[i][j] == 'O') {
+                ++current_moves;
+            }
+        }
+    }
+    int best_score = -10000;
+    bgf::Move<char> best_move = valid_moves.front();
+
+    for (const auto& mv : valid_moves) {
+        int x = mv.get_x();
+        int y = mv.get_y();
+        grid[x][y] = ai_symbol;
+        int score = minimax(grid, current_moves + 1, 0, false, -10000, 10000);
+        grid[x][y] = ' ';
+        if (score > best_score) {
+            best_score = score;
+            best_move = mv;
+        }
+    }
+    return best_move;
 }
