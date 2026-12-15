@@ -123,12 +123,14 @@ int XOMinimaxPlayer55::minimax(Board<char>& sim_board, int depth, bool is_maximi
     if (sim_board.is_win(self_probe)) return 10 - depth;
     if (sim_board.is_win(opp_probe)) return depth - 10;
     if (sim_board.is_draw(self_probe)) return 0;
+    if (depth >= 4) return 0;
 
     if (is_maximizing) {
         int best_score = numeric_limits<int>::min();
         for (const auto& move : sim_board.get_valid_moves(this->symbol)) {
-            int score = minimax(sim_board, depth + 1, false, alpha, beta);
             sim_board.update_board(move);
+            int score = minimax(sim_board, depth + 1, false, alpha, beta);
+            sim_board.undo_move(move);
             best_score = max(best_score, score);
             sim_board.undo_move(move);
             alpha = max(alpha, best_score);
@@ -140,8 +142,9 @@ int XOMinimaxPlayer55::minimax(Board<char>& sim_board, int depth, bool is_maximi
     else {
         int best_score = numeric_limits<int>::max();
         for (const auto& move : sim_board.get_valid_moves(opponent_symbol())) {
-            int score = minimax(sim_board, depth + 1, true, alpha, beta);
             sim_board.update_board(move);
+            int score = minimax(sim_board, depth + 1, true, alpha, beta);
+            sim_board.undo_move(move);
             best_score = min(best_score, score);
             sim_board.undo_move(move);
             beta = min(beta, best_score);
