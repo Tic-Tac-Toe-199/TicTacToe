@@ -18,30 +18,47 @@ bool XOBoard55::update_board(const Move<char>& move) {
     return true;
 }
 
-bool XOBoard55::is_win(const Player<char> &player) const {
-    char s = player.get_symbol();
+int XOBoard55::countThrees(char s) const {
+    int count = 0;
     for (int i = 0; i < 5; i++) {
         for (int j = 0; j < 5; j++) {
            if (i+2<5 && board[i][j]==s && board[i+1][j]==s && board[i+2][j]==s) {
-               return true;
+               count++;
            }
            if (j+2<5&& board[i][j]==s && board[i][j+1]==s && board[i][j+2]==s) {
-               return true;
+               count++;
            }
            if (i+2<5 && j+2<5 && board[i][j]==s && board [i+1][j+1]==s && board[i+2][j+2]==s) {
-                return true;
+                count++;
            }
            if (i+2<5 && j-2>=0 && board[i][j]==s && board[i+1][j-1]==s && board[i+2][j-2]==s) {
-                return true;
+                count++;
            }
 
         }
     }
-    return false;
+    return count;
+}
+
+bool XOBoard55::is_win(const Player<char> &player) const {
+    if (n_moves < 24)
+        return false;
+    char s = player.get_symbol();
+    char opponent = (s == 'X') ? 'O' : 'X';
+    return countThrees(s) > countThrees(opponent);
+}
+
+bool XOBoard55::is_lose(const Player<char>& player) const {
+    if (n_moves < 24)
+        return false;
+    char s = player.get_symbol();
+    char opponent = (s == 'X') ? 'O' : 'X';
+    return countThrees(s) < countThrees(opponent);
+
 }
 
 bool XOBoard55::is_draw(const Player<char>& player) const {
-    return n_moves==24 && !is_win(player);
+    return n_moves==24 && countThrees('X') == countThrees('O');;
 }
 
 unique_ptr<Board<char>> XOBoard55::clone() const {
@@ -121,7 +138,7 @@ int XOMinimaxPlayer55::minimax(Board<char>& sim_board, int depth, bool is_maximi
     Player<char> opp_probe("Opponent", opponent_symbol(), PlayerType::HUMAN);
 
     if (sim_board.is_win(self_probe)) return 10 - depth;
-    if (sim_board.is_win(opp_probe)) return depth - 10;
+    if (sim_board.is_lose(self_probe)) return depth - 10;
     if (sim_board.is_draw(self_probe)) return 0;
     if (depth >= 4) return 0;
 
@@ -132,7 +149,6 @@ int XOMinimaxPlayer55::minimax(Board<char>& sim_board, int depth, bool is_maximi
             int score = minimax(sim_board, depth + 1, false, alpha, beta);
             sim_board.undo_move(move);
             best_score = max(best_score, score);
-            sim_board.undo_move(move);
             alpha = max(alpha, best_score);
             if (beta <= alpha)
                 break;
@@ -146,7 +162,6 @@ int XOMinimaxPlayer55::minimax(Board<char>& sim_board, int depth, bool is_maximi
             int score = minimax(sim_board, depth + 1, true, alpha, beta);
             sim_board.undo_move(move);
             best_score = min(best_score, score);
-            sim_board.undo_move(move);
             beta = min(beta, best_score);
             if (beta <= alpha)
                 break;
@@ -154,6 +169,7 @@ int XOMinimaxPlayer55::minimax(Board<char>& sim_board, int depth, bool is_maximi
         return best_score;
     }
 }
+
 
 optional<Move<char>> XOMinimaxPlayer55::choose_move() {
     const Board<char>* board = this->get_board_ptr();

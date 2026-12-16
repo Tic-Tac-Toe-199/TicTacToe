@@ -14,12 +14,14 @@ using namespace bgf;
 class XOBoard55 : public Board<char> {
 private:
     static constexpr char BLANK = ' ';
+    int countThrees(char s) const;
 
 public:
     XOBoard55();
 
     bool update_board(const Move<char>& move) override;
     bool is_win(const Player<char>& player) const override;
+    bool is_lose(const Player<char>& player) const override;
     bool is_draw(const Player<char>& player) const override;
     bool undo_move(const Move<char>& move) override;
 
