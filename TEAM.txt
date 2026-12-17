@@ -22,4 +22,4 @@ FILES4:         MemoryBoard.cpp (Game13)/MisereXO.h/.cpp(Game 5)/DiamondXO.h/.cp
 
 
 GITHUB:        https://github.com/Tic-Tac-Toe-199/TicTacToe
-VIDEO_GUI:     https://youtu.be/
+VIDEO_GUI:     https://youtu.be/bPWuwb9y_SA
